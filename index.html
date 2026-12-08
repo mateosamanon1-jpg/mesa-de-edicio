@@ -277,7 +277,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .nav .pills button{padding:10px 18px;font-size:14.5px;display:inline-flex;align-items:center;gap:7px}
 .nav .pills svg{width:17px;height:17px}
-@media (max-width:520px){.nav .pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.nav .pills button{padding:9px 4px;font-size:13px;justify-content:center;gap:5px}.scope{width:100%}.scope select{flex:1;max-width:none}}
+@media (max-width:520px){.nav .pills{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}.nav .pills button{padding:9px 4px;font-size:13px;justify-content:center;gap:5px}.scope{width:100%}.scope select{flex:1;max-width:none}}
 .scope{display:inline-flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:4px 4px 4px 12px;font-weight:800;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
 .scope select{border:0;background:var(--lilac);color:var(--lilac-ink);border-radius:12px;padding:8px 12px;font-weight:800;max-width:220px}
 .owner-badge{font-size:11px;font-weight:800;background:var(--lilac);color:var(--lilac-ink);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
@@ -377,6 +377,32 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
 .newclient{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:20px;padding:16px;margin-bottom:14px;animation:pop-in .35s var(--ease)}
 .newclient h3{font-size:18px}
 .hrow .t a.dlink{margin-left:6px;vertical-align:1px}
+/* v6: paquetes */
+.paqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.paq{background:var(--bg);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;border:1.5px solid transparent;transition:transform .3s var(--ease),box-shadow .25s,border-color .2s,background .2s;animation:pop-in .5s var(--ease) both;animation-delay:calc(var(--i,0)*45ms);min-width:0}
+.paq:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--line);background:var(--paper)}
+.paq-h{display:flex;align-items:center;gap:10px;min-width:0}
+.paq-h .cl-name{margin-right:auto}
+.paq-n{font-size:12px;font-weight:800;background:var(--lilac);color:var(--lilac-ink);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.paq-count{display:flex;align-items:baseline;gap:6px}
+.paq-count b{font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1}
+.paq-count span{font-weight:800;color:var(--muted)}
+.ptrack{position:relative;height:14px;border-radius:99px;background:var(--cream);overflow:visible}
+.ptrack .pfill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--sage-ink);transform-origin:left;animation:growx .8s var(--ease) both}
+.ptrack .pmid{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:3px;background:var(--ink);opacity:.55}
+.paq-legend{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted)}
+.paq-pays{display:flex;gap:6px;flex-wrap:wrap}
+.pay{border:0;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:99px;transition:transform .25s var(--ease)}
+.pay:hover{transform:scale(1.05)}
+.pay.ok{background:var(--sage);color:var(--sage-ink)}
+.pay.no{background:var(--butter);color:var(--butter-ink)}
+.paq-alert{font-size:13px;font-weight:800;padding:8px 12px;border-radius:14px}
+.paq-alert.renew{background:var(--rose);color:var(--rose-ink)}
+.paq-alert.mid{background:var(--butter);color:var(--butter-ink)}
+.paq-alert.first{background:var(--peach);color:var(--peach-ink)}
+.paq-prev{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:2px;border-top:1.5px dashed var(--line);padding-top:8px}
+.paq-foot{display:flex;gap:6px;flex-wrap:wrap}
+.nopaq{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -441,6 +467,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
       <button type="button" data-tab="calendario" aria-pressed="true"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="3.5" width="14" height="12.5" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M2 7.5h14M6 2v3M12 2v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Calendario</button>
       <button type="button" data-tab="clientes" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="7" cy="6.5" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M1.8 15.5c.6-2.8 2.7-4.3 5.2-4.3s4.6 1.5 5.2 4.3M12 3.8a2.8 2.8 0 0 1 0 5.4M14 11.6c1.2.6 2 1.9 2.3 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Clientes</button>
       <button type="button" data-tab="recuento" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 15.5V9M7.3 15.5V4.5M11.6 15.5v-5M16 15.5V7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Recuento</button>
+      <button type="button" data-tab="paquetes" aria-pressed="false" id="tabPaq" hidden><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 5.5 9 2l6.5 3.5v7L9 16l-6.5-3.5z M2.5 5.5 9 9l6.5-3.5M9 9v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Paquetes</button>
     </div>
     <label class="scope" id="scopeBox" hidden>Ver mesa de
       <select id="scopeSel" aria-label="Elegir de quién ver la mesa"></select>
@@ -533,6 +560,18 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     </section>
   </div>
 
+  <!-- PAQUETES (solo dueño) -->
+  <div class="view" id="v-paquetes" hidden>
+    <section class="panel">
+      <div class="sec-h">
+        <div><h2>Paquetes</h2><p>Qué paquete va cada cliente y cuántos videos lleva. Se cuenta solo con cada video entregado.</p></div>
+        <div class="filters"><button class="btn primary" type="button" id="paqNewBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Nuevo paquete</button></div>
+      </div>
+      <div class="paqs" id="paqs"></div>
+      <div id="noPaq"></div>
+    </section>
+  </div>
+
   <!-- RECUENTO -->
   <div class="view" id="v-recuento" hidden>
     <section class="panel">
@@ -590,6 +629,31 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     <div class="dl-actions">
       <div><button class="btn link" type="button" id="delBtn">Borrar proyecto</button></div>
       <div><button class="btn" type="button" id="cancelBtn">Cancelar</button><button class="btn primary" type="submit" id="eSave">Guardar</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pdlg">
+  <form id="paqForm" novalidate>
+    <h2 id="pdTitle">Nuevo paquete</h2>
+    <div class="frow">
+      <div class="f"><label for="pCliente">Cliente</label><input class="field" id="pCliente" maxlength="80" list="clList" placeholder="Igual que en los proyectos"></div>
+      <div class="f"><label for="pNumero">N° de paquete</label><input class="field" id="pNumero" type="number" min="1" step="1"></div>
+    </div>
+    <div class="frow">
+      <div class="f"><label for="pVideos">Videos del paquete</label><input class="field" id="pVideos" type="number" min="1" step="1" placeholder="Ej: 20"></div>
+      <div class="f"><label for="pInicio">Arrancó el</label><input class="field" id="pInicio" type="date"></div>
+    </div>
+    <div class="f"><label for="pPrevios">Videos ya hechos antes de cargarlo en la Mesa</label><input class="field" id="pPrevios" type="number" min="0" step="1" value="0"></div>
+    <div class="frow">
+      <div class="f"><label for="pPago1">1er pago (al arrancar)</label><select class="field" id="pPago1"><option value="pendiente">Pendiente</option><option value="pagado">Pagado</option></select></div>
+      <div class="f"><label for="pPago2">2do pago (a la mitad)</label><select class="field" id="pPago2"><option value="pendiente">Pendiente</option><option value="pagado">Pagado</option></select></div>
+    </div>
+    <div class="f"><label for="pNotas">Notas</label><textarea class="field" id="pNotas" maxlength="500"></textarea></div>
+    <div class="err" id="pErr" hidden></div>
+    <div class="dl-actions">
+      <div><button class="btn link" type="button" id="pDel">Borrar paquete</button></div>
+      <div><button class="btn" type="button" id="pCancel">Cancelar</button><button class="btn primary" type="submit" id="pSave">Guardar</button></div>
     </div>
   </form>
 </dialog>
@@ -833,10 +897,12 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     renderReminders(pend, now, ok);
     // tabs
     document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.tab===tab)));
-    ["calendario","clientes","recuento"].forEach(t=>$("#v-"+t).hidden = t!==tab);
+    $("#tabPaq").hidden = !isOwner; if(tab==="paquetes" && !isOwner && mode==="db" && loaded()) tab="calendario";
+    ["calendario","clientes","recuento","paquetes"].forEach(t=>$("#v-"+t).hidden = t!==tab);
     if(tab==="calendario"){ renderCalendar(list, now); renderDay(list, now); renderList(list, now, ok) }
     if(tab==="clientes") renderClients(list, now, ok);
     if(tab==="recuento") renderRecuento(list, now, ok);
+    if(tab==="paquetes") renderPaquetes(now);
     list.forEach(i=>seen.add(keyOf(i)));
     requestAnimationFrame(moveThumbs);
   }
@@ -1135,6 +1201,96 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     try{ await saveClient(mesa, key, {nombre, drive: url || cur.drive || "", subs: cur.subs || {}}); $("#newClient").hidden=true; openClient=key; render(); toast(`${nombre} quedó guardado`) }catch(e){ writeFailed(e) }
   });
 
+  /* ---------- paquetes ---------- */
+  let paquetes = [], editingPaq = null, pDelArmed = false;
+  const dateMs = d => { const [y,m,dd]=String(d).split("-").map(Number); return new Date(y,m-1,dd).getTime() };
+  function paqStats(){
+    const done = allItems().filter(i=>i.estado==="entregado");
+    const byCl = {};
+    paquetes.forEach(p=>(byCl[norm(p.cliente)] ||= []).push(p));
+    const out = [];
+    Object.values(byCl).forEach(list=>{
+      list.sort((a,b)=>a.numero-b.numero || dateMs(a.inicio)-dateMs(b.inicio));
+      list.forEach((p,k)=>{
+        const from = dateMs(p.inicio), to = list[k+1] ? dateMs(list[k+1].inicio) : Infinity;
+        const n = done.filter(i=>norm(i.cliente)===norm(p.cliente) && (i.entregadoEn||i.entrega)>=from && (i.entregadoEn||i.entrega)<to).length;
+        out.push({...p, usados: p.previos + n, actual: k===list.length-1, anteriores: list.slice(0,k)});
+      });
+    });
+    return out;
+  }
+  function renderPaquetes(now){
+    const box = $("#paqs");
+    const st = paqStats().filter(p=>p.actual);
+    const prio = p => p.usados>=p.videos ? 0 : (p.usados>=Math.ceil(p.videos/2) && p.pago2!=="pagado") ? 1 : p.pago1!=="pagado" ? 2 : 3;
+    st.sort((a,b)=>prio(a)-prio(b) || a.cliente.localeCompare(b.cliente));
+    box.innerHTML = st.length ? st.map((p,k)=>{
+      const mid = Math.ceil(p.videos/2), pct = Math.min(p.usados/p.videos,1)*100;
+      const alert = p.usados>=p.videos ? `<div class="paq-alert renew">Terminó el paquete${p.usados>p.videos?` (se pasó ${p.usados-p.videos})`:""} · toca renovar</div>`
+        : (p.usados>=mid && p.pago2!=="pagado") ? `<div class="paq-alert mid">Llegó a la mitad · toca el 2do pago</div>`
+        : p.pago1!=="pagado" ? `<div class="paq-alert first">Falta el 1er pago</div>` : "";
+      const pal = PALS[hash(slug(p.cliente))%PALS.length];
+      const prev = paqStats().filter(x=>norm(x.cliente)===norm(p.cliente) && !x.actual).sort((a,b)=>b.numero-a.numero);
+      return `<article class="paq" style="--i:${Math.min(k,12)}">
+        <div class="paq-h"><span class="avatar" style="background:var(--${pal});color:var(--${pal}-ink)">${esc(p.cliente.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</span><span class="cl-name">${esc(p.cliente)}</span><span class="paq-n">Paquete N° ${p.numero}</span></div>
+        <div class="paq-count"><b class="num">${p.usados}</b><span>de ${p.videos} videos</span></div>
+        <div class="ptrack" aria-label="${p.usados} de ${p.videos} videos"><span class="pfill" style="width:${pct}%"></span><span class="pmid" style="left:calc(${mid/p.videos*100}% - 1.5px)" title="Mitad: video ${mid}"></span></div>
+        <div class="paq-legend"><span>Arrancó el ${fmtDM(dateMs(p.inicio))}</span><span>Mitad: video ${mid}</span><span>Quedan ${Math.max(p.videos-p.usados,0)}</span></div>
+        <div class="paq-pays"><button type="button" class="pay ${p.pago1==="pagado"?"ok":"no"}" data-pay="${p.id}" data-which="pago1">1er pago · ${p.pago1==="pagado"?"Pagado":"Pendiente"}</button><button type="button" class="pay ${p.pago2==="pagado"?"ok":"no"}" data-pay="${p.id}" data-which="pago2">2do pago · ${p.pago2==="pagado"?"Pagado":"Pendiente"}</button></div>
+        ${alert}
+        ${p.notas?`<div class="cl-sub">${esc(p.notas)}</div>`:""}
+        ${prev.length?`<div class="paq-prev">${prev.map(x=>`<span>Paquete N° ${x.numero}: ${x.usados} de ${x.videos} · desde ${fmtDM(dateMs(x.inicio))}</span>`).join("")}</div>`:""}
+        <div class="paq-foot"><button class="btn soft" type="button" data-paqrenew="${p.id}">Renovar</button><button class="btn link" type="button" data-paqedit="${p.id}">Editar</button></div>
+      </article>`;
+    }).join("") : emptyBox("Todavía no hay paquetes","Tocá “Nuevo paquete” y cargá el que tiene cada cliente.");
+    const withPaq = new Set(paquetes.map(p=>norm(p.cliente)));
+    const missing = [...new Set(allItems().map(i=>(i.cliente||"").trim()).filter(Boolean))].filter(c=>!withPaq.has(norm(c))).sort((a,b)=>a.localeCompare(b));
+    $("#noPaq").innerHTML = missing.length ? `<div class="nopaq"><span class="eyebrow">Clientes sin paquete cargado:</span>${missing.map(c=>`<button class="drive add small" type="button" data-paqfor="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>` : "";
+  }
+  const pdlg = $("#pdlg");
+  function openPaq(p, preset){
+    editingPaq = p ? p.id : null; pDelArmed=false; $("#pDel").textContent="Borrar paquete"; $("#pDel").className="btn link"; $("#pDel").hidden = !p;
+    const v = p || preset || {};
+    $("#pdTitle").textContent = p ? `Editar paquete de ${p.cliente}` : (v.cliente ? `Nuevo paquete de ${v.cliente}` : "Nuevo paquete");
+    $("#pCliente").value = v.cliente||""; $("#pNumero").value = v.numero||1; $("#pVideos").value = v.videos||"";
+    $("#pInicio").value = v.inicio || toDateInput(Date.now()); $("#pPrevios").value = v.previos||0;
+    $("#pPago1").value = v.pago1||"pendiente"; $("#pPago2").value = v.pago2||"pendiente"; $("#pNotas").value = v.notas||""; $("#pErr").hidden=true;
+    try{ pdlg.showModal() }catch(e){ pdlg.setAttribute("open","") }
+  }
+  const closePaq = () => { try{ pdlg.close() }catch(e){ pdlg.removeAttribute("open") } };
+  $("#pCancel").addEventListener("click", closePaq);
+  pdlg.addEventListener("click", e=>{ if(e.target===pdlg) closePaq() });
+  $("#paqNewBtn").addEventListener("click", ()=>openPaq(null));
+  $("#paqForm").addEventListener("submit", async ev=>{
+    ev.preventDefault();
+    const err=$("#pErr"), cliente=$("#pCliente").value.trim(), numero=parseInt($("#pNumero").value,10), videos=parseInt($("#pVideos").value,10), previos=parseInt($("#pPrevios").value,10)||0, inicio=$("#pInicio").value;
+    if(!cliente){ err.textContent="Poné el nombre del cliente, igual que en los proyectos."; err.hidden=false; return }
+    if(!(numero>=1)){ err.textContent="El número de paquete tiene que ser 1 o más."; err.hidden=false; return }
+    if(!(videos>=1)){ err.textContent="Poné cuántos videos tiene el paquete."; err.hidden=false; return }
+    if(!inicio){ err.textContent="Elegí la fecha en que arrancó."; err.hidden=false; return }
+    const row = {cliente, numero, videos, previos, inicio, pago1:$("#pPago1").value, pago2:$("#pPago2").value, notas:$("#pNotas").value.trim()};
+    $("#pSave").disabled=true;
+    try{
+      const res = editingPaq ? await sb.from("paquetes").update(row).eq("id", editingPaq).select().single() : await sb.from("paquetes").insert(row).select().single();
+      chk(res);
+      const i = paquetes.findIndex(x=>x.id===res.data.id); i>=0 ? paquetes[i]=res.data : paquetes.push(res.data);
+      closePaq(); render(); toast(editingPaq ? "Paquete actualizado" : `Paquete N° ${numero} de ${cliente} cargado`);
+    }catch(e){ writeFailed(e) } finally{ $("#pSave").disabled=false }
+  });
+  $("#pDel").addEventListener("click", async ()=>{
+    if(!pDelArmed){ pDelArmed=true; $("#pDel").textContent="Tocá de nuevo para borrar"; $("#pDel").className="btn danger"; return }
+    const id=editingPaq; closePaq();
+    try{ chk(await sb.from("paquetes").delete().eq("id", id)); paquetes=paquetes.filter(x=>x.id!==id); render(); toast("Paquete borrado") }catch(e){ writeFailed(e) }
+  });
+  document.addEventListener("click", async ev=>{
+    const pe = ev.target.closest("[data-paqedit]"); if(pe){ openPaq(paquetes.find(x=>x.id===pe.dataset.paqedit)); return }
+    const pr = ev.target.closest("[data-paqrenew]"); if(pr){ const p=paquetes.find(x=>x.id===pr.dataset.paqrenew); if(p) openPaq(null, {cliente:p.cliente, numero:p.numero+1, videos:p.videos}); return }
+    const pf = ev.target.closest("[data-paqfor]"); if(pf){ openPaq(null, {cliente:pf.dataset.paqfor}); return }
+    const pb = ev.target.closest("[data-pay]");
+    if(pb){ const p=paquetes.find(x=>x.id===pb.dataset.pay); if(!p) return; const w=pb.dataset.which, val=p[w]==="pagado"?"pendiente":"pagado";
+      try{ chk(await sb.from("paquetes").update({[w]:val}).eq("id", p.id)); p[w]=val; render(); toast(val==="pagado"?"Marcado como pagado":"Volvió a pendiente") }catch(e){ writeFailed(e) } }
+  });
+
   /* ---------- events ---------- */
   document.addEventListener("click", ev=>{
     if(ev.target.closest("a[href]")) return;
@@ -1170,8 +1326,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
   document.querySelectorAll("#pills button").forEach(b=>b.addEventListener("click", ()=>{ view=b.dataset.view; ls.set("mde.view",view); seen.clear(); render() }));
   function setTab(t){ tab=t; seen.clear(); try{ history.replaceState(null,"","#"+t) }catch(e){} render() }
   document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click", ()=>setTab(b.dataset.tab)));
-  addEventListener("hashchange", ()=>{ const h=location.hash.slice(1); if(["calendario","clientes","recuento"].includes(h) && h!==tab){ tab=h; render() } });
-  { const h=location.hash.slice(1); if(["calendario","clientes","recuento"].includes(h)) tab=h }
+  addEventListener("hashchange", ()=>{ const h=location.hash.slice(1); if(["calendario","clientes","recuento","paquetes"].includes(h) && h!==tab){ tab=h; render() } });
+  { const h=location.hash.slice(1); if(["calendario","clientes","recuento","paquetes"].includes(h)) tab=h }
   function setScope(s){ scope=s; openClient=null; seen.clear(); $("#newPanel").hidden=!canWrite; render(); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"}) }
   $("#scopeSel").addEventListener("change", e=>setScope(e.target.value));
   let qt; $("#q").addEventListener("input", e=>{ clearTimeout(qt); qt=setTimeout(()=>{ query=e.target.value; render() },140) });
@@ -1200,6 +1356,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     if(scope!=="me" && scope!=="all" && !mesaIds.includes(scope)) scope="me";
     note(null);
     setSync(isOwner ? `Dueño · ${mesaIds.length} ${mesaIds.length===1?"mesa":"mesas"} en vivo` : "Tu mesa · en vivo", true);
+    if(isOwner){ const pq = await sb.from("paquetes").select("*").order("cliente").order("numero"); if(!pq.error) paquetes = pq.data }
     render();
   }
   let reloadT;
@@ -1214,6 +1371,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     sb.channel("mesa-cambios")
       .on("postgres_changes", {event:"*", schema:"public", table:"trabajos"}, scheduleReload)
       .on("postgres_changes", {event:"*", schema:"public", table:"clientes"}, scheduleReload)
+      .on("postgres_changes", {event:"*", schema:"public", table:"paquetes"}, scheduleReload)
       .subscribe();
     document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) scheduleReload() });
     addEventListener("online", scheduleReload);
