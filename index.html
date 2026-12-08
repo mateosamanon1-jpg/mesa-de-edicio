@@ -403,6 +403,9 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
 .paq-prev{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:2px;border-top:1.5px dashed var(--line);padding-top:8px}
 .paq-foot{display:flex;gap:6px;flex-wrap:wrap}
 .nopaq{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.iachk{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;font-weight:800;cursor:pointer;align-self:flex-start}
+.iachk input{width:18px;height:18px;accent-color:var(--lilac-ink)}
+.tag.ia{background:var(--sky);color:var(--sky-ink)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -503,6 +506,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
             <div class="f" id="nCDriveF" hidden><label for="nCDrive" id="nCDriveLbl">Carpeta de Drive del cliente</label><input class="field" id="nCDrive" type="url" maxlength="500" placeholder="https://drive.google.com/…"><span class="cl-sub">Se guarda en el cliente y la usan todos sus videos. La pegás una sola vez.</span></div>
             <div class="f"><span class="lbl" id="typeLbl">¿Qué video es?</span>
               <div class="types" role="radiogroup" aria-labelledby="typeLbl" id="nTypes"></div>
+              <label class="iachk"><input type="checkbox" id="nIa"><span>Hecho con IA</span></label>
             </div>
             <div class="frow">
               <div class="f"><label for="nFecha">Fecha de entrega</label><input class="field" id="nFecha" type="date"></div>
@@ -615,7 +619,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
       <div class="f"><label for="ePara">Cliente de la agencia</label><input class="field" id="ePara" maxlength="80" list="subList" placeholder="Opcional"></div>
     </div>
     <div class="f"><label for="eLink">Link de Drive del video</label><input class="field" id="eLink" type="url" maxlength="500" placeholder="https://drive.google.com/…"></div>
-    <div class="f"><span class="lbl" id="eTypeLbl">¿Qué video es?</span><div class="types" role="radiogroup" aria-labelledby="eTypeLbl" id="eTypes"></div></div>
+    <div class="f"><span class="lbl" id="eTypeLbl">¿Qué video es?</span><div class="types" role="radiogroup" aria-labelledby="eTypeLbl" id="eTypes"></div><label class="iachk"><input type="checkbox" id="eIa"><span>Hecho con IA</span></label></div>
     <div class="frow">
       <div class="f"><label for="eFecha">Fecha de entrega</label><input class="field" id="eFecha" type="date"></div>
       <div class="f"><label for="eHora">Hora</label><input class="field" id="eHora" type="time"></div>
@@ -754,9 +758,10 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
   const FIELDS = ["titulo","cliente","para","link","formato","estado","prioridad","notas"];
   function toRow(d){ const r={}; FIELDS.forEach(k=>{ if(k in d) r[k] = d[k] ?? "" });
     if("entrega" in d) r.entrega = new Date(d.entrega).toISOString();
+    if("conIa" in d) r.con_ia = !!d.conIa;
     if("entregadoEn" in d) r.entregado_en = d.entregadoEn ? new Date(d.entregadoEn).toISOString() : null;
     return r }
-  const fromRow = r => ({id:r.id, mesa:r.owner, titulo:r.titulo, cliente:r.cliente, para:r.para, link:r.link, formato:r.formato, estado:r.estado, prioridad:r.prioridad, notas:r.notas, entrega:Date.parse(r.entrega), entregadoEn:r.entregado_en?Date.parse(r.entregado_en):null, creado:Date.parse(r.creado)});
+  const fromRow = r => ({id:r.id, mesa:r.owner, titulo:r.titulo, cliente:r.cliente, para:r.para, link:r.link, formato:r.formato, estado:r.estado, prioridad:r.prioridad, notas:r.notas, entrega:Date.parse(r.entrega), entregadoEn:r.entregado_en?Date.parse(r.entregado_en):null, creado:Date.parse(r.creado), conIa:!!r.con_ia});
   const chk = res => { if(res.error) throw res.error; return res };
   function upsertLocal(job){ const arr=(byMesa[job.mesa] ||= []); const i=arr.findIndex(x=>x.id===job.id); i>=0?arr[i]=job:arr.push(job) }
   const store = {
@@ -960,7 +965,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
       <input class="tick" type="checkbox" ${done?"checked":""} ${canWrite?"":"disabled"} data-act="toggle" data-key="${k}" aria-label="Marcar “${esc(i.titulo)}” como entregado">
       <div class="jb" data-act="edit" data-key="${k}" role="button" tabindex="0" aria-label="Editar ${esc(i.titulo)}">
         <span class="jt">${esc(i.titulo)}</span>
-        <span class="jm">${i.cliente?`<span>${esc(i.cliente)}${i.para?` › ${esc(i.para)}`:""}</span>`:""}${dlink(jobLink(i))}<span class="tag type">${esc(i.formato||"Otro")}</span>${scope==="all"?`<span class="tag ed">${esc(nameOf(i.mesa))}</span>`:""}${i.prioridad==="urgente"&&!done?`<span class="tag prio">Urgente</span>`:""}${!done&&i.estado&&i.estado!=="porEmpezar"?`<span>· ${STATES[i.estado]}</span>`:""}</span>
+        <span class="jm">${i.cliente?`<span>${esc(i.cliente)}${i.para?` › ${esc(i.para)}`:""}</span>`:""}${dlink(jobLink(i))}<span class="tag type">${esc(i.formato||"Otro")}</span>${i.conIa?`<span class="tag ia">Con IA</span>`:""}${scope==="all"?`<span class="tag ed">${esc(nameOf(i.mesa))}</span>`:""}${i.prioridad==="urgente"&&!done?`<span class="tag prio">Urgente</span>`:""}${!done&&i.estado&&i.estado!=="porEmpezar"?`<span>· ${STATES[i.estado]}</span>`:""}</span>
       </div>
       <span class="when s-${st}">${whenTxt}</span>
     </article>`;
@@ -1070,9 +1075,9 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     tp.hidden = !(isOwner && scope==="all");
     if(!tp.hidden){
       const rows = mesaIds.map(m=>{ const l=byMesa[m]||[]; const d=l.filter(i=>i.estado==="entregado"); const p=l.filter(i=>i.estado!=="entregado");
-        return {m, total:d.length, month:d.filter(i=>(i.entregadoEn||i.entrega)>=mStart).length, pend:p.length, late:p.filter(i=>i.entrega<now).length} }).sort((a,b)=>b.month-a.month||b.total-a.total);
-      $("#teamTable").innerHTML = `<thead><tr><th>Editor</th><th class="n">Este mes</th><th class="n">Entregados</th><th class="n">Pendientes</th><th class="n">Atrasados</th></tr></thead><tbody>` +
-        rows.map(r=>`<tr><td><button class="btn link" type="button" data-scope="${esc(r.m)}" style="padding:0;color:var(--ink)">${esc(nameOf(r.m))}</button></td><td class="n">${r.month}</td><td class="n">${r.total}</td><td class="n">${r.pend}</td><td class="n">${r.late?`<span class="tag prio">${r.late}</span>`:"0"}</td></tr>`).join("") + `</tbody>`;
+        return {m, total:d.length, month:d.filter(i=>(i.entregadoEn||i.entrega)>=mStart).length, ia:d.filter(i=>i.conIa && (i.entregadoEn||i.entrega)>=mStart).length, pend:p.length, late:p.filter(i=>i.entrega<now).length} }).sort((a,b)=>b.month-a.month||b.total-a.total);
+      $("#teamTable").innerHTML = `<thead><tr><th>Editor</th><th class="n">Este mes</th><th class="n">Con IA (mes)</th><th class="n">Entregados</th><th class="n">Pendientes</th><th class="n">Atrasados</th></tr></thead><tbody>` +
+        rows.map(r=>`<tr><td><button class="btn link" type="button" data-scope="${esc(r.m)}" style="padding:0;color:var(--ink)">${esc(nameOf(r.m))}</button></td><td class="n">${r.month}</td><td class="n">${r.ia}</td><td class="n">${r.total}</td><td class="n">${r.pend}</td><td class="n">${r.late?`<span class="tag prio">${r.late}</span>`:"0"}</td></tr>`).join("") + `</tbody>`;
     }
 
     // chart: last 6 months
@@ -1109,7 +1114,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
   }
 
   /* ---------- new project form ---------- */
-  function resetNewForm(){ $("#nTitulo").value=""; $("#nCliente").value=""; $("#nPara").value=""; $("#nLink").value=""; $("#nCDrive").value=""; $("#nCDriveF").hidden=true; $("#nHint").hidden=true; $("#nFecha").value = toDateInput(selDay < dayStart(Date.now()) ? Date.now() : selDay); $("#nErr").hidden = true }
+  function resetNewForm(){ $("#nTitulo").value=""; $("#nCliente").value=""; $("#nPara").value=""; $("#nLink").value=""; $("#nIa").checked=false; $("#nCDrive").value=""; $("#nCDriveF").hidden=true; $("#nHint").hidden=true; $("#nFecha").value = toDateInput(selDay < dayStart(Date.now()) ? Date.now() : selDay); $("#nErr").hidden = true }
   $("#newForm").addEventListener("submit", async ev => {
     ev.preventDefault();
     const err=$("#nErr"), titulo=$("#nTitulo").value.trim();
@@ -1121,7 +1126,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     if(link && !isUrl(link)){ err.textContent="El link tiene que empezar con https://"; err.hidden=false; $("#nLink").focus(); return }
     const cDrive = $("#nCDriveF").hidden ? "" : $("#nCDrive").value.trim();
     if(cDrive && !isUrl(cDrive)){ err.textContent="El link de la carpeta tiene que empezar con https://"; err.hidden=false; $("#nCDrive").focus(); return }
-    const data = { titulo, cliente:$("#nCliente").value.trim(), para:$("#nPara").value.trim(), link, formato:getType("ntype"), entrega, estado:"porEmpezar", prioridad:"normal", notas:"", creado:Date.now(), creadoPor:myId||"", entregadoEn:null };
+    const data = { titulo, cliente:$("#nCliente").value.trim(), para:$("#nPara").value.trim(), link, formato:getType("ntype"), conIa:$("#nIa").checked, entrega, estado:"porEmpezar", prioridad:"normal", notas:"", creado:Date.now(), creadoPor:myId||"", entregadoEn:null };
     const btn=$("#nSave"); btn.disabled=true;
     try{
       await store.save(mesa, newId(), data);
@@ -1145,7 +1150,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     const it=findJob(key); if(!it) return;
     editingKey=key; delArmed=false; $("#delBtn").textContent="Borrar proyecto"; $("#delBtn").className="btn link";
     $("#eTitulo").value=it.titulo||""; $("#eCliente").value=it.cliente||""; $("#ePara").value=it.para||""; $("#eLink").value=it.link||"";
-    setType("etype", it.formato); $("#eFecha").value=toDateInput(it.entrega); $("#eHora").value=toTimeInput(it.entrega);
+    setType("etype", it.formato); $("#eIa").checked=!!it.conIa; $("#eFecha").value=toDateInput(it.entrega); $("#eHora").value=toTimeInput(it.entrega);
     $("#eEstado").value=it.estado||"porEmpezar"; $("#ePrio").value=it.prioridad||"normal"; $("#eNotas").value=it.notas||""; $("#eErr").hidden=true;
     try{ dlg.showModal() }catch(e){ dlg.setAttribute("open","") }
   }
@@ -1169,7 +1174,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     if(eLink && !isUrl(eLink)){ err.textContent="El link tiene que empezar con https://"; err.hidden=false; return }
     const estado=$("#eEstado").value;
     const {id, mesa, ...rest} = prev;
-    const data={...rest, titulo, cliente:$("#eCliente").value.trim(), para:$("#ePara").value.trim(), link:eLink, formato:getType("etype"), entrega, estado, prioridad:$("#ePrio").value, notas:$("#eNotas").value.trim(), entregadoEn: estado==="entregado" ? (prev.entregadoEn||Date.now()) : null};
+    const data={...rest, titulo, cliente:$("#eCliente").value.trim(), para:$("#ePara").value.trim(), link:eLink, formato:getType("etype"), conIa:$("#eIa").checked, entrega, estado, prioridad:$("#ePrio").value, notas:$("#eNotas").value.trim(), entregadoEn: estado==="entregado" ? (prev.entregadoEn||Date.now()) : null};
     $("#eSave").disabled=true;
     try{ await store.save(mesa, id, data); closeEdit(); toast("Cambios guardados") }catch(e){ writeFailed(e) } finally{ $("#eSave").disabled=false }
   });
