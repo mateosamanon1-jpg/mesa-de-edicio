@@ -406,6 +406,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
 .iachk{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;font-weight:800;cursor:pointer;align-self:flex-start}
 .iachk input{width:18px;height:18px;accent-color:var(--lilac-ink)}
 .tag.ia{background:var(--sky);color:var(--sky-ink)}
+.cant{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cant .field{width:72px;text-align:center;font-weight:800}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -507,6 +509,9 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
             <div class="f"><span class="lbl" id="typeLbl">¿Qué video es?</span>
               <div class="types" role="radiogroup" aria-labelledby="typeLbl" id="nTypes"></div>
               <label class="iachk"><input type="checkbox" id="nIa"><span>Hecho con IA</span></label>
+            </div>
+            <div class="f"><label for="nCant">¿Cuántos videos son?</label>
+              <div class="cant"><button type="button" class="btn icon" id="nCantMenos" aria-label="Uno menos">−</button><input class="field num" id="nCant" type="number" min="1" max="20" step="1" value="1" inputmode="numeric"><button type="button" class="btn icon" id="nCantMas" aria-label="Uno más">+</button><span class="cl-sub" id="nCantHint">Se agenda 1 video</span></div>
             </div>
             <div class="frow">
               <div class="f"><label for="nFecha">Fecha de entrega</label><input class="field" id="nFecha" type="date"></div>
@@ -1114,7 +1119,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
   }
 
   /* ---------- new project form ---------- */
-  function resetNewForm(){ $("#nTitulo").value=""; $("#nCliente").value=""; $("#nPara").value=""; $("#nLink").value=""; $("#nIa").checked=false; $("#nCDrive").value=""; $("#nCDriveF").hidden=true; $("#nHint").hidden=true; $("#nFecha").value = toDateInput(selDay < dayStart(Date.now()) ? Date.now() : selDay); $("#nErr").hidden = true }
+  function resetNewForm(){ $("#nTitulo").value=""; $("#nCliente").value=""; $("#nPara").value=""; $("#nLink").value=""; $("#nIa").checked=false; $("#nCant").value=1; updCant(); $("#nCDrive").value=""; $("#nCDriveF").hidden=true; $("#nHint").hidden=true; $("#nFecha").value = toDateInput(selDay < dayStart(Date.now()) ? Date.now() : selDay); $("#nErr").hidden = true }
   $("#newForm").addEventListener("submit", async ev => {
     ev.preventDefault();
     const err=$("#nErr"), titulo=$("#nTitulo").value.trim();
@@ -1129,7 +1134,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
     const data = { titulo, cliente:$("#nCliente").value.trim(), para:$("#nPara").value.trim(), link, formato:getType("ntype"), conIa:$("#nIa").checked, entrega, estado:"porEmpezar", prioridad:"normal", notas:"", creado:Date.now(), creadoPor:myId||"", entregadoEn:null };
     const btn=$("#nSave"); btn.disabled=true;
     try{
-      await store.save(mesa, newId(), data);
+      const cant = Math.min(Math.max(parseInt($("#nCant").value,10)||1,1),20);
+      for(let k=1;k<=cant;k++) await store.save(mesa, newId(), cant>1 ? {...data, titulo:`${titulo} (${k} de ${cant})`.slice(0,140)} : data);
       if(cDrive && data.cliente){
         const ck = slug(data.cliente), cur = clientInfo(ck, mesa) || {};
         try{ await saveClient(mesa, ck, {nombre: cur.nombre || data.cliente, drive: cDrive, subs: cur.subs || {}}) }catch(e){ writeFailed(e) }
@@ -1138,10 +1144,15 @@ footer{font-size:13px;color:var(--muted);text-align:center;font-weight:600}
       render();
       const cell = document.querySelector(`.day[data-day="${selDay}"]`);
       if(cell){ cell.classList.add("bump"); const r=cell.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height/2, 28) }
-      toast(`“${titulo}” quedó agendado para el ${new Date(entrega).toLocaleDateString("es-AR",{day:"numeric",month:"long"})}`);
+      toast(`${cant>1?`${cant} videos de “${titulo}” quedaron agendados`:`“${titulo}” quedó agendado`} para el ${new Date(entrega).toLocaleDateString("es-AR",{day:"numeric",month:"long"})}`);
       resetNewForm();
     }catch(e){ writeFailed(e) } finally{ btn.disabled=false }
   });
+
+  function updCant(){ const n=Math.min(Math.max(parseInt($("#nCant").value,10)||1,1),20); $("#nCantHint").textContent = n>1 ? `Se agendan ${n} videos separados, el mismo día` : "Se agenda 1 video" }
+  $("#nCant").addEventListener("input", updCant);
+  $("#nCantMenos").addEventListener("click", ()=>{ $("#nCant").value=Math.max((parseInt($("#nCant").value,10)||1)-1,1); updCant() });
+  $("#nCantMas").addEventListener("click", ()=>{ $("#nCant").value=Math.min((parseInt($("#nCant").value,10)||1)+1,20); updCant() });
 
   /* ---------- edit dialog ---------- */
   const dlg=$("#dlg");
